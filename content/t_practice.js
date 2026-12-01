@@ -207,28 +207,26 @@ sibimit_means <- sibimit %>%
           ['condition이 있는 과제만 (read 제외)', '`filter(task == "interactive")`', '[[s-factor|S단원]]'],
           ['x축 Control → NoComp → NoCont → Context', '`factor(condition, levels, labels)`', '[[s-factor|S단원]]'],
           ['y = spectral mean', '`midSpecMean`, `labs(y = "spectral mean (Hz)")`', '[[l-labs|L단원]]'],
-          ['흰 바이올린, 회색 윤곽', '`geom_violin(color = "grey60")` (바이올린 기본 속은 흰색)', '[[k-violinpoints|K단원]]'],
+          ['조건마다 바이올린', '`geom_violin()`', '[[k-violinpoints|K단원]]'],
           ['속 빈 작은 점, 좁게 흔들림', '`geom_jitter(shape = 1, width = 0.1, height = 0)`', '[[e-fillpoint|E단원]], [[i-jitter|I단원]]'],
           ['큰 동그라미 = 평균', '`stat_summary(fun = mean, geom = "point", size = 3)`', '[[s-mean|S단원]]'],
           ['참가자별 패널 5개', '`facet_wrap(~ subject)`', '[[f-wrap|F단원]]'],
-          ['Control 점만 회색 (치조음)', '`aes(color = place)` + 색 지정(선택)', '[[u-manual|U단원]]'],
         ] } },
+        '원본 그림은 치조음(Control) 점만 회색으로 칠했지만, 여기서는 점을 모두 검은색으로 그려요. 색 지정은 [[u-manual|U단원]]에서 따로 연습해요.',
       ],
       quiz: [
-        { type: 'write', q: 'wk4 practice plot을 그리세요. `sibmerger`는 이미 읽어 두었어요.', given: `sibmerger <- read_csv("QuantAnalysis_data/sib_merger.csv")`, target: `sibmerger %>%
+        { type: 'write', q: 'wk4 practice plot을 그리세요. `sibmerger`는 이미 읽어 두었어요. 아래 순서대로 한 층씩 쌓으면 돼요.\n\n1. **행 고르기**: task가 `"interactive"`인 행 중에서 참가자(subject) C21, CSY, E63, TFH, XSJ 다섯 명만 남기세요.\n2. **x축 정리**: condition을 이 순서와 이름으로 바꾸세요: control → Control, nw → NoComp, nc → NoCont, yc → Context.\n3. **바이올린**: x = condition, y = midSpecMean으로 조건마다 바이올린을 그리세요.\n4. **개별 점**: 바이올린 위에 반응 하나하나를 **속 빈 작은 점**으로 찍되, 좌우로만 살짝 흔드세요 (위아래로 흔들면 값이 바뀌어요).\n5. **평균**: 조건마다 **평균**만 계산해서 **큰 점(크기 3)** 하나로 찍으세요.\n6. **패널**: 참가자마다 패널을 하나씩 나누세요.\n7. **축 제목**: y축 제목은 "spectral mean (Hz)".\n\n점 색은 모두 기본(검정) 그대로 두면 돼요.', given: `sibmerger <- read_csv("QuantAnalysis_data/sib_merger.csv")`, target: `sibmerger %>%
   filter(task == "interactive",
          subject %in% c("C21", "CSY", "E63", "TFH", "XSJ")) %>%
   mutate(condition = factor(condition,
                             levels = c("control", "nw", "nc", "yc"),
                             labels = c("Control", "NoComp", "NoCont", "Context"))) %>%
   ggplot(aes(x = condition, y = midSpecMean)) +
-  geom_violin(color = "grey60") +
-  geom_jitter(aes(color = place), shape = 1, width = 0.1, height = 0) +
-  stat_summary(aes(color = place), fun = mean, geom = "point", size = 3) +
-  scale_color_manual(values = c("grey60", "black")) +
+  geom_violin() +
+  geom_jitter(shape = 1, width = 0.1, height = 0) +
+  stat_summary(fun = mean, geom = "point", size = 3) +
   facet_wrap(~ subject) +
-  labs(y = "spectral mean (Hz)") +
-  theme(legend.position = "none")`, checks: [
+  labs(y = "spectral mean (Hz)")`, checks: [
           { r: 'setequal(data_unique("subject"), c("C21", "CSY", "E63", "TFH", "XSJ"))', m: '참가자 5명만 (C21, CSY, E63, TFH, XSJ)' },
           { r: 'all(data()$task == "interactive")', m: 'interactive 과제만 (read 행은 condition이 NA)' },
           { r: 'maps("x", "condition") && maps("y", "midSpecMean")', m: 'x = condition, y = midSpecMean' },
@@ -247,13 +245,11 @@ sibimit_means <- sibimit %>%
                             levels = c("control", "nw", "nc", "yc"),
                             labels = c("Control", "NoComp", "NoCont", "Context"))) %>%
   ggplot(aes(x = condition, y = midSpecMean)) +
-  geom_violin(color = "grey60") +
-  geom_jitter(aes(color = place), shape = 1, width = 0.1, height = 0) +
-  stat_summary(aes(color = place), fun = mean, geom = "point", size = 3) +
-  scale_color_manual(values = c("grey60", "black")) +
+  geom_violin() +
+  geom_jitter(shape = 1, width = 0.1, height = 0) +
+  stat_summary(fun = mean, geom = "point", size = 3) +
   facet_wrap(~ subject) +
-  labs(y = "spectral mean (Hz)") +
-  theme(legend.position = "none")`, solNote: '`scale_color_manual()`(치조음 = 회색, 권설음 = 검정)과 `theme(legend.position = "none")`은 원본과 색까지 똑같이 맞추기 위한 선택 사항이에요. 채점에는 들어가지 않아요.', tips: '한 번에 다 쓰지 말고 **한 층씩**: 먼저 filter + mutate 결과를 `head()`로 확인 → 바이올린만 → 점 추가 → 평균 추가 → facet → 라벨.' },
+  labs(y = "spectral mean (Hz)")`, tips: '한 번에 다 쓰지 말고 **한 층씩**: 먼저 filter + mutate 결과를 `head()`로 확인 → 바이올린만 → 점 추가 → 평균 추가 → facet → 라벨.' },
       ],
     },
   ],

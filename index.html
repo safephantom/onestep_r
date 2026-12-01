@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한 층씩 R</title>
+<title>한 층씩 R Ⅰ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -324,6 +324,7 @@ img.plot, canvas.plot {
 .tbl th, .tbl td { padding: 7px 12px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
 .tbl th { font-weight: 600; background: var(--surface-2); }
 .tbl code { white-space: nowrap; }
+@media (max-width: 760px) { .tbl { min-width: 560px; } }
 .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 0 0 22px; }
 .cmp { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .cmp-l { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
@@ -515,7 +516,7 @@ a.stat:hover { border-color: var(--accent); }
 <body>
 <header class="top">
   <button class="menu-btn" id="menuBtn" type="button" aria-label="목차 열기">≡</button>
-  <a class="brand" href="#/">한 층씩 <b>R</b></a>
+  <a class="brand" href="#/">한 층씩 <b>R Ⅰ</b></a>
   <div class="top-progress" id="topProgress"></div>
   <button class="rstate" id="rState" type="button"><span class="dot"></span><span class="lbl">R 켜기</span></button>
   <button class="btn sm ghost theme-btn" id="themeBtn" type="button" title="테마: 시스템 설정 따르기 → 밝게 → 어둡게">자동</button>
@@ -559,8 +560,10 @@ a.stat:hover { border-color: var(--accent); }
 <script src="content/zb_mlr.js"></script>
 <script src="content/zc_neut.js"></script>
 <script src="content/zd_review.js"></script>
+<script src="content/ze_mid.js"></script>
 <script src="content/p_wk5.js"></script>
 <script src="content/p_wk7.js"></script>
+<script src="content/p_mid.js"></script>
 <script src="content/_cats.js"></script>
 <script src="js/outputs.js"></script>
 <script src="js/datasets.js"></script>

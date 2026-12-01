@@ -15,7 +15,9 @@ RS.cats = [
   { id: 'wk7', title: 'wk7 · 선형 회귀 (lm)', units: ['reg', 'mlr'],
     practice: [{ unit: 'p7' }] },
   { id: 'wk8', title: 'wk8 · 상호작용', units: ['neut', 'rev'] },
-  { id: 'prac', title: '실습', units: ['t', 'u', 'v', 'p5', 'y', 'z', 'p7'], practiceCat: true,
+  { id: 'wk9', title: 'wk9 · 중간고사', units: ['mid'],
+    practice: [{ unit: 'pmid' }] },
+  { id: 'prac', title: '실습', units: ['t', 'u', 'v', 'p5', 'y', 'z', 'p7', 'pmid'], practiceCat: true,
     note: '수업 Practice, 논문 그림 따라 그리기, 연습 문제, 숙제를 직접 풀어 채점받는 곳이에요. 각 주의 끝에도 바로가기가 있어요.' },
 ];
 

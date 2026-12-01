@@ -137,7 +137,7 @@ RS.units.push({
         'point만 **데이터를 그대로** 찍고, 나머지는 대부분 데이터를 **계산(요약)**해서 그려요. 이 차이는 J단원(stat)에서 다시 나와요.',
       ],
       quiz: [
-        { type: 'mcq', q: '`ggplot(mpg, aes(x = displ, y = hwy)) + geom_point()`에는 점이 몇 개 찍힐까요?', opts: [
+        { type: 'mcq', q: 'mpg는 234행 × 11열이고, 그 안에 자동차 모델은 38종이에요. `ggplot(mpg, aes(x = displ, y = hwy)) + geom_point()`에는 점이 몇 개 찍힐까요?', opts: [
           { t: '234개 (겹친 것 포함)', ok: true, why: '행마다 하나. 같은 위치에 겹친 점이 많아서 눈에는 적어 보여요 (I단원 jitter).' },
           { t: '38개', why: '모델 수가 아니라 행 수만큼이에요.' },
           { t: '11개', why: '열 수와는 관계없어요.' },

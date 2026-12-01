@@ -25,10 +25,10 @@ RS.units.push({
           { t: '234열, 11행', why: '행이 먼저예요.' },
           { t: '234개 중 11개만 표시', why: '표시는 10행이고, 234 × 11은 전체 크기예요.' },
         ] },
-        { type: 'mcq', q: 'mpg에서 **한 행**은 무엇을 나타낼까요?', opts: [
-          { t: '자동차 모델 하나(연식·변속기 조합별)', ok: true, why: '예: 1행은 1999년 audi a4, 1.8L, auto(l5).' },
-          { t: '제조사 하나', why: '제조사(audi 등)는 여러 행에 반복돼요.' },
-          { t: '변수 하나', why: '변수는 열이에요.' },
+        { type: 'mcq', q: '아래 birds 데이터에서 **한 행**은 무엇을 나타낼까요?', data: 'birds', opts: [
+          { t: '새 한 마리', ok: true, why: '예: 1행은 23인치짜리 owl 한 마리. 행마다 inches 값이 달라요.' },
+          { t: '새 종류 하나 (owl, crow, oriole)', why: 'owl이 1–3행에 반복돼요. 종류 하나가 여러 행이에요.' },
+          { t: '변수 하나', why: '변수는 열이에요 (bird, color, inches, is.sparrow).' },
         ] },
         { type: 'tf', q: '출력에 10행만 보이면 데이터도 10행만 불러와진 것이다.', ans: false, why: '출력만 줄인 거예요. `nrow(mpg)`는 234.' },
       ],
@@ -97,7 +97,7 @@ RS.units.push({
       id: 'c-glimpse',
       title: 'str()과 glimpse(): 구조 한눈에',
       src: 'wk2 `str(mpg)`, wk3·wk4 `glimpse(...)`',
-      key: '열 이름 · 값 종류 · 앞쪽 값 몇 개를 **열마다 한 줄**로 보여 준다. glimpse는 tidyverse판 str.',
+      key: '열 이름 · 값 종류 · 앞쪽 값 몇 개를 **열마다 한 줄**로 보여 준다. `str`은 **structure**(구조)의 줄임말. glimpse("힐끗 보기")는 tidyverse판 str.',
       body: [
         { code: `str(mpg)` },
         { code: `glimpse(mpg)` },
@@ -107,18 +107,25 @@ RS.units.push({
           ['정수형', '`int`', '`<int>`'],
           ['글자형', '`chr`', '`<chr>`'],
         ] } },
+        'str()의 약어도 영어 단어를 줄인 거예요: `num` = numeric(숫자), `int` = integer(정수), `chr` = character(글자). glimpse의 `<dbl>`은 double(실수)이에요.',
         '열이 많아 head()로는 옆으로 잘릴 때 glimpse가 특히 좋아요 (sibimit은 17열).',
+        { note: 'str_로 시작하는 함수와는 남남', kind: 'warn', t: 'X단원 stringr의 `str_c()`, `str_sub()`, `str_length()`에서 `str_`는 **string**(문자열)의 줄임말이에요. 이름만 비슷할 뿐 `str()`(structure)과는 관계없어요.' },
       ],
       quiz: [
-        { type: 'mcq', q: '`glimpse(mpg)`에서 `cyl`의 종류는?', opts: [
-          { t: '`<int>`', ok: true, why: '실린더 수는 정수.' },
-          { t: '`<chr>`', why: '숫자로 저장돼 있어요.' },
-          { t: '`<fct>`', why: 'factor가 아니에요. 그래서 ggplot이 연속으로 취급해요 (이 단원 뒤에서).' },
+        { type: 'mcq', q: '`str()`의 str은 무엇의 줄임말일까요?', opts: [
+          { t: 'structure (구조)', ok: true, why: '데이터의 구조(크기, 열 이름, 열 종류, 앞쪽 값)를 보여 줘서요.' },
+          { t: 'string (문자열)', why: '그건 stringr의 `str_c()`, `str_sub()` 같은 `str_` 함수들이에요. `str()`은 글자 열이 아니어도 무엇이든 받아요.' },
+          { t: 'store (저장)', why: '보여 주기만 하고 아무것도 저장하거나 바꾸지 않아요.' },
         ] },
         { type: 'mcq', q: '`str()`에서 `num`은 glimpse의 무엇과 같은가?', opts: [
           { t: '`<dbl>`', ok: true, why: '실수형(double).' },
           { t: '`<int>`', why: 'str은 정수를 `int`로 따로 써요.' },
           { t: '`<lgl>`', why: '논리형은 str에서 `logi`예요.' },
+        ] },
+        { type: 'mcq', q: '열이 17개인 sibimit에서 **모든 열의 이름과 종류, 앞쪽 값**을 한 화면에 보려면?', opts: [
+          { t: '`glimpse(sibimit)`', ok: true, why: '열마다 한 줄이라 열이 많아도 옆으로 잘리지 않아요.' },
+          { t: '`head(sibimit)`', why: '화면 폭에 안 들어가는 열은 맨 아래에 이름만 몰아 적고 값은 안 보여 줘요.' },
+          { t: '`summary(sibimit)`', why: '열마다 통계 요약(최솟값, 평균…)을 보여 줘요. 앞쪽 값은 안 나와요.' },
         ] },
       ],
     },
@@ -209,6 +216,12 @@ RS.units.push({
         '`factor()`는 숫자를 범주로 바꿔요. wk3 폴더의 `plot_practice.R`이 `fill = factor(Duration)`을 쓰는 이유가 이것이에요: Duration(60, 140, 220, 300, 380)은 `<dbl>`이라 그대로 쓰면 연속 그라데이션이 돼요.',
       ],
       quiz: [
+        { type: 'mcq', q: '열 종류와 값이 다음과 같을 때, ggplot이 **연속**으로 취급하는 열은?', opts: [
+          { t: '`class <chr>` "compact", "midsize", "suv", …', why: '글자 → 이산.' },
+          { t: '`drv <chr>` "f", "4", "r"', why: '"4"는 따옴표 안의 글자예요 → 이산.' },
+          { t: '`cyl <int>` 4, 6, 8, 5', ok: true, why: '값이 네 가지뿐이어도 정수형(int)이라 연속. 범주처럼 쓰려면 factor(cyl).' },
+          { t: '`trans <chr>` "auto(l5)", "manual(m5)", …', why: '글자 → 이산.' },
+        ] },
         { type: 'pick', q: '`drv`는 `<chr>`(값 "4", "f", "r")예요. `ggplot(mpg, aes(x = displ, y = hwy, color = drv)) + geom_point()`의 결과는?', opts: [
           { code: `ggplot(mpg, aes(x = displ, y = hwy, color = drv)) +
   geom_point()`, ok: true, why: 'drv는 글자 → 색 3개짜리 범례.' },
@@ -240,10 +253,10 @@ RS.units.push({
         { note: '주의: color라는 열이 있다', kind: 'warn', t: 'diamonds에는 `color`라는 **열**이 있어요 (다이아몬드 색 등급). 그래서 `aes(fill = color)`가 diamonds에서는 동작하고 mpg에서는 에러가 나요. E단원 "fill = 다른 열: 누적 막대"에서 자세히.' },
       ],
       quiz: [
-        { type: 'mcq', q: 'diamonds의 행 수는?', opts: [
-          { t: '53,940', ok: true, why: '그래서 geom_point 대신 막대·밀도 그림을 주로 써요.' },
-          { t: '234', why: 'mpg의 행 수예요.' },
-          { t: '10', why: '출력에 보이는 행 수일 뿐.' },
+        { type: 'mcq', q: '`aes(fill = color)`가 diamonds에서는 되는데 mpg에서는 "object \'color\' not found" 에러가 나는 이유는?', opts: [
+          { t: 'diamonds에는 color라는 열이 있고 mpg에는 없어서', ok: true, why: 'aes() 안의 `=` 오른쪽은 그 데이터에서 찾는 **열 이름**이에요.' },
+          { t: 'color는 diamonds에서만 쓰는 aes라서', why: '`=` 왼쪽의 fill이 aes 이름이고, 어떤 데이터에서나 써요. 문제는 오른쪽 열 이름이에요.' },
+          { t: 'mpg는 색을 칠할 수 없는 데이터라서', why: '`fill = class`처럼 있는 열을 주면 mpg도 잘 칠해져요.' },
         ] },
         { type: 'mcq', q: '`ggplot(diamonds, aes(x = cut)) + geom_bar()`의 막대 순서는?', opts: [
           { t: 'Fair, Good, Very Good, Premium, Ideal', ok: true, why: '`<ord>`의 수준 순서를 따라요.' },

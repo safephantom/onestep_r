@@ -125,8 +125,14 @@
     if (!src || typeof src !== 'object') return added;
     for (const [id, s] of Object.entries(src.quiz || {})) {
       const d = dst.quiz[id];
-      if (!d) { dst.quiz[id] = { ok: !!s.ok, first: s.first == null ? null : s.first, n: s.n || 0 }; if (s.ok) added++; continue; }
-      if (s.ok && !d.ok) { d.ok = true; added++; }
+      if (!d) {
+        dst.quiz[id] = { ok: !!s.ok, first: s.first == null ? null : s.first, n: s.n || 0 };
+        if (s.key) dst.quiz[id].key = true;
+        if (s.ok) added++;
+        continue;
+      }
+      // key: 직접 풀지 않고 모범 답안으로 채운 문제 (이 브라우저에서 이미 맞혔으면 붙이지 않는다)
+      if (s.ok && !d.ok) { d.ok = true; if (s.key) d.key = true; added++; }
       if (d.first == null) d.first = s.first == null ? null : s.first;
       else if (s.first === false) d.first = false; // 한쪽에서라도 첫 시도에 틀렸으면 복습 목록에 남긴다
       d.n = Math.max(d.n || 0, s.n || 0);
@@ -441,10 +447,12 @@
     card.appendChild(h('div', { class: 'quiz-head' },
       h('span', { class: 'quiz-n' }, '퀴즈 ' + n + '/' + total),
       h('span', { class: 'quiz-kind' }, kindLabel),
-      h('span', { class: 'quiz-state' }, st && st.ok ? (st.first ? '한 번에 맞힘' : '맞힘') : '')));
+      h('span', { class: 'quiz-state' }, st && st.ok ? stateLabel(st) : '')));
     card.appendChild(mdEl(q.q, 'quiz-q'));
     // 퀴즈를 풀려면 데이터 값을 봐야 할 때: data: 'birds' → RS.tables.birds 표를 보여 준다
-    const t = q.data && RS.tables[q.data];
+    // data를 안 적어도 문제·코드에 birds가 나오면 birds 표를 보여 준다 (data: false 로 끄기)
+    const dname = q.data === false ? null : q.data || (/birds/.test(q.q + ' ' + (q.code || '')) ? 'birds' : null);
+    const t = dname && RS.tables[dname];
     if (t) card.appendChild(tableEl(t, t.cap));
     return card;
   }
@@ -454,11 +462,13 @@
       text ? mdEl(text) : null,
       extra || null);
   }
+  const stateLabel = (st) => st.key ? '모범 답안' : st.first ? '한 번에 맞힘' : '맞힘';
+  const keyFilled = (q) => !!(qState(q) && qState(q).key);
   function markSolved(card, q) {
     card.classList.add('solved');
     const s = $('.quiz-state', card);
     const st = qState(q);
-    if (s) s.textContent = st && st.first ? '한 번에 맞힘' : '맞힘';
+    if (s) s.textContent = st ? stateLabel(st) : '맞힘';
   }
 
   // 선택형 (mcq, predict, tf, pick, codepick)
@@ -517,6 +527,8 @@
     });
     card.appendChild(list);
     card.appendChild(fbSlot);
+    // 모범 답안으로 채운 문제는 정답을 고른 상태로 연다
+    if (keyFilled(q)) buttons[opts.findIndex((x) => x.ok)].click();
     return card;
   }
 
@@ -566,6 +578,10 @@
     } }, '확인');
     card.appendChild(h('div', { class: 'row' }, checkBtn));
     card.appendChild(fbSlot);
+    if (keyFilled(q)) {
+      inputs.forEach((inp, i) => { inp.value = asArr(q.ans[i])[0]; });
+      checkBtn.click();
+    }
     return card;
   }
 
@@ -593,8 +609,9 @@
     let solved = !!(qState(q) && qState(q).ok);
     card.appendChild(ans);
     card.appendChild(pool);
+    let checkBtn;
     card.appendChild(h('div', { class: 'row' },
-      h('button', { class: 'btn', onclick: () => {
+      checkBtn = h('button', { class: 'btn', onclick: () => {
         if (picked.length !== q.lines.length) { fbSlot.innerHTML = ''; fbSlot.appendChild(feedback(false, '조각을 모두 놓아 주세요.')); return; }
         const ok = picked.every((it, k) => q.lines[it.i] === q.lines[k]);
         if (!solved) recordAnswer(q, ok);
@@ -605,6 +622,11 @@
       } }, '확인'),
       h('button', { class: 'btn ghost', onclick: () => { picked = []; draw(); fbSlot.innerHTML = ''; } }, '다시')));
     card.appendChild(fbSlot);
+    if (keyFilled(q)) {
+      picked = q.lines.map((t, i) => shuffled.find((s) => s.i === i));
+      draw();
+      checkBtn.click();
+    }
     return card;
   }
 
@@ -723,6 +745,7 @@
       solBox.appendChild(h('div', { class: 'sol-t' }, '모범 답안 (한 가지 예 — 다른 답도 조건만 맞으면 정답)'));
       solBox.appendChild(codePre(q.sol));
       if (q.solNote) solBox.appendChild(mdEl(q.solNote));
+      if (keyFilled(q)) solBox.hidden = false;
     }
     card.appendChild(solBox);
     if (q.tips) card.appendChild(h('details', { class: 'tips' }, h('summary', null, '막히면: 관련 개념 다시 보기'), mdEl(q.tips)));
@@ -833,9 +856,9 @@
     const lastL = P.last && BY_ID[P.last];
     const art = h('article', { class: 'home' });
     art.appendChild(h('header', { class: 'hero' },
-      h('div', { class: 'hero-k' }, '양적 언어자료 분석 · wk2–8 (중간고사 범위)'),
-      h('h1', null, '한 층씩 R'),
-      mdEl('ggplot 그림이 `+`로 **한 층씩** 쌓이듯, wk2–8 스크립트에 나온 것만 **한 조각씩** 짚어요. 각 조각마다 설명 → 실제 R 결과 → 퀴즈. 단원은 **주(wk)별**로 묶었고, 직접 풀어 채점받는 Practice·연습·숙제(HW1)는 맨 아래 **실습**에 모았어요. wk7–8은 코드를 쓰기보다 **회귀 결과 표를 읽고 해석**하는 데 집중해요.', 'lead'),
+      h('div', { class: 'hero-k' }, '양적 언어자료 분석 · wk2–9 (중간고사까지)'),
+      h('h1', null, '한 층씩 R Ⅰ'),
+      mdEl('ggplot 그림이 `+`로 **한 층씩** 쌓이듯, wk2–8 스크립트와 중간고사에 나온 것만 **한 조각씩** 짚어요. 각 조각마다 설명 → 실제 R 결과 → 퀴즈. 단원은 **주(wk)별**로 묶었고, 직접 풀어 채점받는 Practice·연습·숙제(HW1)·중간고사는 맨 아래 **실습**에 모았어요. wk7–8은 코드를 쓰기보다 **회귀 결과 표를 읽고 해석**하는 데 집중해요. 기말 범위(wk11–14)는 별도 도구 **한 층씩 R Ⅱ**에 있어요.', 'lead'),
       h('div', { class: 'hero-stats' },
         stat(doneL + ' / ' + LESSONS.length, '레슨 완료'),
         stat(okQ + ' / ' + totalQ, '퀴즈 맞힘'),

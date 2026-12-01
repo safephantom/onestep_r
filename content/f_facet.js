@@ -18,10 +18,10 @@ RS.units.push({
         'color로 7개 범주를 한 판에 겹쳐 그리는 것(E단원)과 비교해 보세요. 범주가 많고 점이 겹칠수록 facet이 더 읽기 좋아요.',
       ],
       quiz: [
-        { type: 'mcq', q: '`facet_wrap(~ class)`의 패널 수는?', opts: [
-          { t: '7', ok: true, why: 'class의 값 7개.' },
-          { t: '234', why: '행 수가 아니라 값의 종류 수예요.' },
-          { t: '2', why: '2는 nrow(줄 수)예요.' },
+        { type: 'mcq', q: 'drv 열의 값은 "f", "r", "4" 세 가지예요. mpg(234행)에 `facet_wrap(~ drv)`를 하면 패널은 몇 개?', opts: [
+          { t: '3', ok: true, why: '값마다 하나: f, r, 4.' },
+          { t: '234', why: '행 수가 아니라 값의 종류 수만큼이에요.' },
+          { t: '1', why: '변수가 하나여도 패널은 그 변수의 **값마다** 하나씩이에요.' },
         ] },
         { type: 'write', q: 'x = displ, y = hwy 산점도를 **drv**별 패널로 나누세요.', target: `ggplot(mpg, aes(x = displ, y = hwy)) +
   geom_point() +
@@ -184,9 +184,9 @@ RS.units.push({
           { t: '패널 1개', why: '에러로 멈춰요.' },
         ] },
         { type: 'mcq', q: '다음 중 facet 변수로 **적당하지 않은** 것은?', opts: [
-          { t: 'hwy', ok: true, why: '연속 변수(값 27종) → 패널이 너무 많아요.' },
-          { t: 'drv', why: '3개 범주 — 적당해요.' },
-          { t: 'year', why: '2개 값 — 적당해요.' },
+          { t: 'hwy (12–44 사이 정수, 서로 다른 값 27개)', ok: true, why: '연속 변수 → 패널이 27개나 생겨요.' },
+          { t: 'drv ("f", "r", "4")', why: '3개 범주 — 적당해요.' },
+          { t: 'year (1999, 2008)', why: '2개 값 — 적당해요.' },
         ] },
       ],
     },

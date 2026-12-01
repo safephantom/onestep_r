@@ -243,10 +243,10 @@ select(birds, !(color:is.sparrow))
           { t: '아무것도 안 쓰면 "identity"가 쓰인다 (기본값)', ok: true, why: '`인자 = 값` 꼴은 기본값이에요.' },
           { t: 'identity라는 함수를 불러야 한다', why: '따옴표 안의 글자 값일 뿐이에요.' },
         ] },
-        { type: 'mcq', q: '`?mpg` 설명서에서 `hwy`는 무엇이라고 되어 있을까요?', opts: [
-          { t: 'highway miles per gallon (고속도로 연비)', ok: true, why: '`cty`는 city miles per gallon(도시 연비)이에요.' },
-          { t: 'height (차 높이)', why: 'mpg에는 높이 정보가 없어요.' },
-          { t: 'horsepower (마력)', why: '마력은 mtcars 같은 다른 데이터에 있어요.' },
+        { type: 'mcq', q: '그림 코드에 나온 열 이름 `hwy`의 뜻이 궁금해요. 어떻게 찾을까요?', opts: [
+          { t: '`?mpg` (데이터 설명서)', ok: true, why: '데이터 설명서의 Format 부분에 열마다 뜻이 적혀 있어요. 열 뜻은 데이터의 설명서에서 찾아요.' },
+          { t: '`?hwy`', why: '열 이름은 도움말 항목이 아니라서 "No documentation for \'hwy\'"가 나와요.' },
+          { t: '`View(mpg)`', why: '값은 보이지만 열의 뜻은 적혀 있지 않아요.' },
         ] },
       ],
     },
